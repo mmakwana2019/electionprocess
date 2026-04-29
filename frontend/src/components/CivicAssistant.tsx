@@ -115,18 +115,22 @@ const CivicAssistant: React.FC = () => {
   return (
     <div className={styles.chatWidget}>
       {isOpen && (
-        <div className={styles.chatWindow}>
+        <div className={styles.chatWindow} role="dialog" aria-label="Civic Assistant Chat">
           <div className={styles.chatHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <MessageSquare size={18} />
+              <MessageSquare size={18} aria-hidden="true" />
               <span>Civic Assistant</span>
             </div>
-            <button onClick={() => setIsOpen(false)} className={styles.closeButton}>
+            <button 
+              onClick={() => setIsOpen(false)} 
+              className={styles.closeButton}
+              aria-label="Close Assistant"
+            >
               <X size={20} />
             </button>
           </div>
           
-          <div className={styles.messagesContainer}>
+          <div className={styles.messagesContainer} role="log" aria-live="polite">
             {messages.map((msg) => (
               <div 
                 key={msg.id} 
@@ -136,7 +140,7 @@ const CivicAssistant: React.FC = () => {
               </div>
             ))}
             {isLoading && (
-              <div className={`${styles.message} ${styles.botMessage}`}>
+              <div className={`${styles.message} ${styles.botMessage}`} aria-label="Assistant is typing">
                 <div className={styles.loadingDots}>
                   <div className={styles.dot}></div>
                   <div className={styles.dot}></div>
@@ -152,11 +156,17 @@ const CivicAssistant: React.FC = () => {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question..."
+              placeholder={t('assistant_placeholder')}
               className={styles.inputField}
               disabled={isLoading}
+              aria-label="Ask a question"
             />
-            <button type="submit" disabled={!input.trim() || isLoading} className={styles.sendButton}>
+            <button 
+              type="submit" 
+              disabled={!input.trim() || isLoading} 
+              className={styles.sendButton}
+              aria-label="Send message"
+            >
               <Send size={18} />
             </button>
           </form>
@@ -164,7 +174,12 @@ const CivicAssistant: React.FC = () => {
       )}
 
       {!isOpen && (
-        <button onClick={() => setIsOpen(true)} className={styles.chatButton}>
+        <button 
+          onClick={() => setIsOpen(true)} 
+          className={styles.chatButton}
+          aria-label="Open Civic Assistant"
+          aria-expanded="false"
+        >
           <MessageSquare size={24} />
         </button>
       )}

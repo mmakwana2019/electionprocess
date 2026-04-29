@@ -1,8 +1,9 @@
 import os
-from fastapi import FastAPI
+import traceback
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from app.api.router import api_router
 
 app = FastAPI(
@@ -10,6 +11,17 @@ app = FastAPI(
     description="Backend API supporting the Election Education Process application, integrating Firebase Auth, Gemini, and Translation API.",
     version="1.0.0"
 )
+
+# Global Error Handler for improved quality and monitoring
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch-all for internal errors to ensure consistent JSON responses."""
+    print(f"Unhandled exception: {exc}")
+    traceback.print_exc()
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error", "error": str(exc)},
+    )
 
 # Configure CORS
 origins_str = os.getenv("BACKEND_CORS_ORIGINS", "http://localhost:5173,http://localhost:3000")
