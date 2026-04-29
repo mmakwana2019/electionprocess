@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.role == 'admin';
+    }
+
+    // Users collection: A user can read/write their own profile. Admins can read all.
+    match /users/{userId} {
+      allow read, write: if isUser(userId) || isAdmin();
+    }
+
+    // Quiz Results: A user can store their quiz results. Admins can read all.
+    match /quiz_results/{resultId} {
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isUser(resource.data.userId) || isAdmin();
+    }
+    
+    // Election Data / Civic Edu Content (Public read, admin write)
+    match /election_data/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Reminders
+    match /reminders/{reminderId} {
+      allow create: if isUser(request.resource.data.userId);
+      allow read, delete: if isUser(resource.data.userId);
+      allow update: if false; // Re-create instead of update for simplicity
+    }
+  }
+}
