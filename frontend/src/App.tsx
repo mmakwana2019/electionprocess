@@ -1,13 +1,21 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { LanguageProvider } from './contexts/LanguageContext';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import MapComponent from './pages/Map';
-import Quiz from './pages/Quiz';
 import CivicAssistant from './components/CivicAssistant';
-import RegistrationWalkthrough from './pages/RegistrationWalkthrough';
+
+// Lazy load components for better initial load efficiency
+const Home = lazy(() => import('./pages/Home'));
+const MapComponent = lazy(() => import('./pages/Map'));
+const Quiz = lazy(() => import('./pages/Quiz'));
+const RegistrationWalkthrough = lazy(() => import('./pages/RegistrationWalkthrough'));
+
+const LoadingFallback = () => (
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-secondary)' }}>
+    <div className="animate-fade-in">Loading CivicEdu...</div>
+  </div>
+);
 
 const App: React.FC = () => {
   return (
@@ -16,12 +24,14 @@ const App: React.FC = () => {
         <Router>
           <Navbar />
           <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/register" element={<RegistrationWalkthrough />} />
-              <Route path="/map" element={<MapComponent />} />
-              <Route path="/quiz" element={<Quiz />} />
-            </Routes>
+            <Suspense fallback={<LoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/register" element={<RegistrationWalkthrough />} />
+                <Route path="/map" element={<MapComponent />} />
+                <Route path="/quiz" element={<Quiz />} />
+              </Routes>
+            </Suspense>
           </main>
           <CivicAssistant />
         </Router>
